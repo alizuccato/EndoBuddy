@@ -1977,6 +1977,20 @@ const server = createServer((req, res) => {
     }
   }
 
+  // Unlisted pilot-recruitment page: a standalone HTML file (public/pilot.html),
+  // reachable at /pilot but not linked from the app and kept out of search
+  // results. Must come before the SPA fallback below.
+  if (req.method === 'GET' && (path === '/pilot' || path === '/pilot/')) {
+    const pilotFile = join(DIST_DIR, 'pilot.html')
+    if (existsSync(pilotFile)) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html',
+        'X-Robots-Tag': 'noindex, nofollow',
+      })
+      return res.end(readFileSync(pilotFile))
+    }
+  }
+
   // Anything that isn't a recognized API route: serve the built React app
   // (with an SPA fallback to index.html) instead of a JSON 404. Unmatched
   // /api/* requests still correctly fall through to a JSON 404 below.
